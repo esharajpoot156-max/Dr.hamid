@@ -1,0 +1,43 @@
+// Load variables from the .env file (PORT, email settings, etc.)
+import 'dotenv/config'
+
+import express from 'express'
+import cors from 'cors'
+import rateLimit from 'express-rate-limit'
+
+// Appointment route (we will create this file in the next step)
+// Note: with import syntax, the ".js" extension is required
+import appointmentRoutes from './routes/appointments.js'
+
+const app = express()
+const PORT = process.env.PORT || 5000
+
+// Allow requests only from our frontend (blocks other websites)
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  })
+)
+
+// Read JSON data sent by the form (limit size to stop huge payloads)
+app.use(express.json({ limit: '10kb' }))
+
+// Spam protection: max 5 appointment requests per IP every 15 minutes
+const appointmentLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: { message: 'Too many requests. Please try again after some time.' },
+})
+
+// All appointment requests go through /api/appointments
+app.use('/api/appointments', appointmentLimiter, appointmentRoutes)
+
+// Simple check to confirm the server is running
+app.get('/', (req, res) => {
+  res.send('Dr. Hamid Raza appointment server is running')
+})
+
+// Start the server
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`)
+})

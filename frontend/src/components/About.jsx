@@ -1,0 +1,84 @@
+// Qualifications (from the doctor's details)
+const qualifications = [
+  { title: 'MBBS', detail: 'King Edward Medical University (KEMU), Lahore' },
+  { title: 'MD', detail: 'King Edward Medical University (KEMU), Lahore' },
+  { title: 'PGPN', detail: 'Boston University, USA' },
+]
+
+// Hospital / clinic experience (from the doctor's details)
+const experience = [
+  {
+    place: 'Al Rehman Hospital, Lahore',
+    role: 'Child Specialist',
+    years: '12 years of experience',
+  },
+]
+
+// Areas of expertise shown as small tags
+// (placeholders: replace with the doctor's real list when the client sends it)
+const expertise = [
+  'Newborn Care',
+  'Child Vaccination',
+  'Growth & Development',
+  'Childhood Infections',
+  'Nutrition Guidance',
+  'Asthma & Allergies',
+]
+
+function About() {
+  return (
+    // id="about" is used by the navbar link
+    <section id="about" className="section">
+      <div className="container">
+        <div className="section-head">
+          <h2>About Dr. Hamid Raza</h2>
+          <p>Qualifications, experience and areas of expertise</p>
+        </div>
+
+        <div className="about-grid">
+          {/* ===== Qualifications card ===== */}
+          <div className="card">
+            <h3>Qualifications</h3>
+            <ul className="about-list">
+              {qualifications.map((q) => (
+                <li key={q.title}>
+                  <strong>{q.title}</strong>
+                  <span>{q.detail}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* ===== Experience card ===== */}
+          <div className="card">
+            <h3>Experience</h3>
+            <ul className="about-list">
+              {experience.map((e) => (
+                <li key={e.place}>
+                  <strong>{e.place}</strong>
+                  <span>
+                    {e.role} · {e.years}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* ===== Areas of expertise tags ===== */}
+        <div className="expertise">
+          <h3>Areas of Expertise</h3>
+          <div className="expertise-tags">
+            {expertise.map((item) => (
+              <span key={item} className="tag">
+                {item}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export default About
