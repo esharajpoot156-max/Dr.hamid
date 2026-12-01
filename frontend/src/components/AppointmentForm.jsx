@@ -1,5 +1,4 @@
-import { useState, useRef } from 'react'
-import ReCAPTCHA from 'react-google-recaptcha'
+import { useState, useEffect, useCallback } from 'react'
 import axios from 'axios'
 
 // Dropdown options for "Issue / Concern" (replace with the doctor's list if he sends one)
@@ -28,9 +27,8 @@ const emptyForm = {
   website: '', // honeypot field: real users never fill this
 }
 
-// Backend URL and reCAPTCHA key come from frontend/.env
+// Backend URL comes from frontend/.env
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
-const SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY
 
 // Returns the current date/time in the format datetime-local needs (min value)
 const getMinDateTime = () => {
@@ -58,10 +56,36 @@ const isWithinClinicHours = (value) => {
 function AppointmentForm() {
   const [form, setForm] = useState(emptyForm)
   const [errors, setErrors] = useState({})
-  const [captchaToken, setCaptchaToken] = useState(null)
   const [status, setStatus] = useState('idle') // idle | loading | success | error
   const [serverError, setServerError] = useState('')
-  const recaptchaRef = useRef(null)
+
+  // Our own math CAPTCHA: question + signed token come from the backend
+  const [captcha, setCaptcha] = useState({ question: '', token: '' })
+  const [captchaAnswer, setCaptchaAnswer] = useState('')
+  const [captchaLoading, setCaptchaLoading] = useState(false)
+  const [captchaFailed, setCaptchaFailed] = useState(false)
+
+  // Ask the backend for a new math question
+  const loadCaptcha = useCallback(async () => {
+    setCaptchaLoading(true)
+    setCaptchaFailed(false)
+    setCaptchaAnswer('')
+
+    try {
+      const { data } = await axios.get(`${API_URL}/api/captcha`)
+      setCaptcha(data)
+    } catch {
+      setCaptcha({ question: '', token: '' })
+      setCaptchaFailed(true)
+    } finally {
+      setCaptchaLoading(false)
+    }
+  }, [])
+
+  // Load the first question when the page opens
+  useEffect(() => {
+    loadCaptcha()
+  }, [loadCaptcha])
 
   // Update a field and clear its error while the user types
   const handleChange = (e) => {
@@ -96,7 +120,12 @@ function AppointmentForm() {
       newErrors.contactNumber = 'Enter a valid phone / WhatsApp number'
     }
 
-    if (!captchaToken) newErrors.captcha = 'Please confirm you are not a robot'
+    // CAPTCHA answer must be a whole number
+    if (!captchaAnswer.trim()) {
+      newErrors.captcha = 'Please solve the math question'
+    } else if (!/^-?\d+$/.test(captchaAnswer.trim())) {
+      newErrors.captcha = 'Answer must be a number'
+    }
 
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
@@ -114,23 +143,22 @@ function AppointmentForm() {
     try {
       await axios.post(`${API_URL}/api/appointments`, {
         ...form,
-        captchaToken,
+        captchaToken: captcha.token,
+        captchaAnswer: captchaAnswer.trim(),
       })
 
       // Success: show confirmation and reset everything
       setStatus('success')
       setForm(emptyForm)
-      setCaptchaToken(null)
-      recaptchaRef.current?.reset()
+      loadCaptcha()
     } catch (err) {
       setStatus('error')
       setServerError(
         err.response?.data?.message ||
           'Something went wrong. Please try again or call the clinic.'
       )
-      // CAPTCHA tokens work only once, so reset it
-      setCaptchaToken(null)
-      recaptchaRef.current?.reset()
+      // A CAPTCHA token works only once, so get a new question
+      loadCaptcha()
     }
   }
 
@@ -288,17 +316,50 @@ function AppointmentForm() {
             aria-hidden="true"
           />
 
-          {/* Google reCAPTCHA (spam protection) */}
+          {/* Our own math CAPTCHA (spam protection) */}
           <div className="form-group">
-            <ReCAPTCHA
-              ref={recaptchaRef}
-              sitekey={SITE_KEY}
-              onChange={(token) => {
-                setCaptchaToken(token)
-                setErrors((prev) => ({ ...prev, captcha: '' }))
-              }}
-              onExpired={() => setCaptchaToken(null)}
-            />
+            <label htmlFor="captchaAnswer">Security Question *</label>
+
+            {captchaFailed ? (
+              // Backend could not be reached: let the user retry
+              <div className="captcha-row">
+                <span className="captcha-fail">Could not load the question.</span>
+                <button type="button" className="captcha-refresh" onClick={loadCaptcha}>
+                  Try again
+                </button>
+              </div>
+            ) : (
+              <div className="captcha-row">
+                {/* The math question, e.g. "7 + 4 =" */}
+                <span className="captcha-question">
+                  {captchaLoading ? '...' : `${captcha.question} =`}
+                </span>
+
+                <input
+                  id="captchaAnswer"
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="Answer"
+                  className="captcha-input"
+                  value={captchaAnswer}
+                  onChange={(e) => {
+                    setCaptchaAnswer(e.target.value)
+                    if (errors.captcha) setErrors({ ...errors, captcha: '' })
+                  }}
+                />
+
+                {/* Get a different question */}
+                <button
+                  type="button"
+                  className="captcha-refresh"
+                  onClick={loadCaptcha}
+                  aria-label="Get a new question"
+                >
+                  ↻
+                </button>
+              </div>
+            )}
+
             {errors.captcha && <span className="error">{errors.captcha}</span>}
           </div>
 
@@ -308,7 +369,7 @@ function AppointmentForm() {
           <button
             type="submit"
             className="btn btn-primary submit-btn"
-            disabled={status === 'loading'}
+            disabled={status === 'loading' || captchaLoading || captchaFailed}
           >
             {status === 'loading' ? 'Sending...' : 'Request Appointment'}
           </button>

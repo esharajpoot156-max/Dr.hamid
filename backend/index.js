@@ -5,9 +5,12 @@ import express from 'express'
 import cors from 'cors'
 import rateLimit from 'express-rate-limit'
 
-// Appointment route (we will create this file in the next step)
+// Appointment route
 // Note: with import syntax, the ".js" extension is required
 import appointmentRoutes from './routes/appointments.js'
+
+// Our own CAPTCHA (math question) generator
+import { generateCaptcha } from './utils/captcha.js'
 
 const app = express()
 const PORT = process.env.PORT || 5000
@@ -22,14 +25,27 @@ app.use(
 // Read JSON data sent by the form (limit size to stop huge payloads)
 app.use(express.json({ limit: '10kb' }))
 
-// Spam protection: max 5 appointment requests per IP every 15 minutes
+// Spam protection: max 5 appointment submissions per IP every 15 minutes
 const appointmentLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 5,
   message: { message: 'Too many requests. Please try again after some time.' },
 })
 
-// All appointment requests go through /api/appointments
+// Separate, more relaxed limit for loading CAPTCHA questions
+// (so refreshing the question does not use up the submit limit)
+const captchaLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  message: { message: 'Too many requests. Please try again after some time.' },
+})
+
+// GET /api/captcha -> returns a new math question + signed token
+app.get('/api/captcha', captchaLimiter, (req, res) => {
+  res.json(generateCaptcha())
+})
+
+// All appointment submissions go through /api/appointments
 app.use('/api/appointments', appointmentLimiter, appointmentRoutes)
 
 // Simple check to confirm the server is running

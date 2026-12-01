@@ -650,6 +650,53 @@ h3 { font-size: 1.2rem; }
   margin: 14px 0 28px;
   color: var(--text-light);
 }
+/* ===== Math CAPTCHA ===== */
+.captcha-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* The question text, e.g. "7 + 4 =" */
+.captcha-question {
+  min-width: 90px;
+  padding: 11px 16px;
+  border-radius: 10px;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-family: 'Nunito', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-align: center;
+  user-select: none; /* stops easy copy-paste by simple bots */
+}
+
+/* Answer box stays small */
+.form-group .captcha-input {
+  width: 120px;
+}
+
+/* New question button */
+.captcha-refresh {
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--primary);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.captcha-refresh:hover {
+  background: var(--primary-light);
+}
+
+.captcha-fail {
+  color: var(--error);
+  font-size: 0.9rem;
+}
 
 /* ================================================= */
 /* ===================== FOOTER ==================== */

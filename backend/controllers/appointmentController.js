@@ -1,22 +1,8 @@
-import axios from 'axios'
-
 // Email helper
 import { sendAppointmentEmail } from '../utils/sendEmail.js'
 
-// Ask Google if the reCAPTCHA token is real
-const verifyCaptcha = async (token) => {
-  const { data } = await axios.post(
-    'https://www.google.com/recaptcha/api/siteverify',
-    null, // no request body, values go in the query params
-    {
-      params: {
-        secret: process.env.RECAPTCHA_SECRET_KEY,
-        response: token,
-      },
-    }
-  )
-  return data.success
-}
+// Our own CAPTCHA checker (replaces Google reCAPTCHA)
+import { verifyCaptcha } from '../utils/captcha.js'
 
 // Clinic hours: Monday to Saturday, 2-4 PM and 7-10 PM
 // The form sends a value like "2026-12-05T17:00" (no timezone), so we read
@@ -52,7 +38,8 @@ export const createAppointment = async (req, res) => {
       appointmentDateTime,
       contactNumber,
       website, // honeypot field
-      captchaToken,
+      captchaToken, // signed token from GET /api/captcha
+      captchaAnswer, // the user's answer to the math question
     } = req.body
 
     // 1. Honeypot: bots fill this hidden field, real users never do.
@@ -108,14 +95,15 @@ export const createAppointment = async (req, res) => {
       })
     }
 
-    // 6. Verify reCAPTCHA with Google
-    if (!captchaToken) {
-      return res.status(400).json({ message: 'CAPTCHA is required' })
+    // 6. Check our own CAPTCHA (math question)
+    if (!captchaToken || captchaAnswer === undefined || captchaAnswer === '') {
+      return res.status(400).json({ message: 'Please solve the CAPTCHA' })
     }
 
-    const captchaOk = await verifyCaptcha(captchaToken)
-    if (!captchaOk) {
-      return res.status(400).json({ message: 'CAPTCHA verification failed' })
+    if (!verifyCaptcha(captchaToken, captchaAnswer)) {
+      return res.status(400).json({
+        message: 'Wrong or expired CAPTCHA answer. Please try again.',
+      })
     }
 
     // 7. Everything is valid: send the email to the doctor
