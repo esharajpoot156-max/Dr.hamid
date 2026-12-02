@@ -1,16 +1,31 @@
-// Services list (from the client's message)
+// Professional line icons (one for each service)
+import {
+  Baby,
+  Syringe,
+  TrendingUp,
+  Brain,
+  Wind,
+  Thermometer,
+  HeartPulse,
+  Apple,
+  Users,
+  Microscope,
+  Stethoscope,
+} from 'lucide-react'
+
+// Services list (from the client's message), each with its icon component
 const services = [
-  { icon: '👶', title: 'Newborn & Neonatal Care' },
-  { icon: '💉', title: 'Vaccination & Immunization' },
-  { icon: '📈', title: 'Growth & Nutrition Assessment' },
-  { icon: '🧠', title: 'Developmental & Behavioural Assessment' },
-  { icon: '🫁', title: 'Asthma, Allergy & Respiratory Care' },
-  { icon: '🤒', title: 'Fever & Childhood Infections' },
-  { icon: '❤️', title: 'Chronic Childhood Disease Management' },
-  { icon: '🍼', title: 'Feeding & Nutritional Counselling' },
-  { icon: '🧑‍⚕️', title: 'Adolescent Healthcare' },
-  { icon: '🔬', title: 'Basic Diagnostic Services' },
-  { icon: '🩺', title: 'Circumcision' },
+  { icon: Baby, title: 'Newborn & Neonatal Care' },
+  { icon: Syringe, title: 'Vaccination & Immunization' },
+  { icon: TrendingUp, title: 'Growth & Nutrition Assessment' },
+  { icon: Brain, title: 'Developmental & Behavioural Assessment' },
+  { icon: Wind, title: 'Asthma, Allergy & Respiratory Care' },
+  { icon: Thermometer, title: 'Fever & Childhood Infections' },
+  { icon: HeartPulse, title: 'Chronic Childhood Disease Management' },
+  { icon: Apple, title: 'Feeding & Nutritional Counselling' },
+  { icon: Users, title: 'Adolescent Healthcare' },
+  { icon: Microscope, title: 'Basic Diagnostic Services' },
+  { icon: Stethoscope, title: 'Circumcision' },
 ]
 
 // Common conditions treated (from the client's message)
@@ -34,10 +49,12 @@ function Services() {
 
         {/* One card per service */}
         <div className="grid">
-          {services.map((service) => (
-            <div key={service.title} className="card service-card">
-              <div className="service-icon">{service.icon}</div>
-              <h3>{service.title}</h3>
+          {services.map(({ icon: Icon, title }) => (
+            <div key={title} className="card service-card">
+              <div className="service-icon">
+                <Icon size={30} strokeWidth={1.8} />
+              </div>
+              <h3>{title}</h3>
             </div>
           ))}
         </div>

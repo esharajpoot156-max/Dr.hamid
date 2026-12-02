@@ -423,15 +423,22 @@ h3 { font-size: 1.2rem; }
 }
 
 /* Round icon background */
+/* Rounded-square icon box; fills with the brand color when the card is hovered */
 .service-icon {
   display: grid;
   place-items: center;
   width: 64px;
   height: 64px;
   margin: 0 auto 16px;
-  border-radius: 50%;
+  border-radius: 18px;
   background: var(--primary-light);
-  font-size: 1.8rem;
+  color: var(--primary);
+  transition: background 0.25s, color 0.25s;
+}
+
+.service-card:hover .service-icon {
+  background: var(--primary);
+  color: #fff;
 }
 
 .service-card h3 {
