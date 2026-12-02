@@ -1,16 +1,21 @@
 // Qualifications (from the doctor's details)
 const qualifications = [
   { title: 'MBBS', detail: 'King Edward Medical University (KEMU), Lahore' },
-  { title: 'MD', detail: 'King Edward Medical University (KEMU), Lahore' },
+  { title: 'MD Pediatric Medicine', detail: 'King Edward Medical University (KEMU), Lahore' },
   { title: 'PGPN', detail: 'Boston University, USA' },
 ]
 
 // Hospital / clinic experience (from the doctor's details)
+// "role" is optional: if it is missing, only the years are shown
 const experience = [
   {
     place: 'Al Rehman Hospital, Lahore',
     role: 'Child Specialist',
     years: '12 years of experience',
+  },
+  {
+    place: 'Mayo Hospital, Lahore',
+    years: '12 years',
   },
 ]
 
@@ -57,7 +62,7 @@ function About() {
                 <li key={e.place}>
                   <strong>{e.place}</strong>
                   <span>
-                    {e.role} · {e.years}
+                    {e.role ? `${e.role} · ${e.years}` : e.years}
                   </span>
                 </li>
               ))}

@@ -418,19 +418,42 @@ h3 { font-size: 1.2rem; }
 /* ================================================= */
 /* =================== SERVICES ==================== */
 /* ================================================= */
+/* Services grid: 4 smaller cards per row on desktop */
+#services .grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+}
+
+#services .service-card {
+  width: 230px;
+}
+
 .service-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 18px;
+  overflow: hidden;
   text-align: center;
 }
 
-/* Round icon background */
-/* Rounded-square icon box; fills with the brand color when the card is hovered */
+/* Service picture on top of the card (fixed small height) */
+.service-image {
+  width: 100%;
+  height: 140px;
+  margin-bottom: 14px;
+  object-fit: cover;
+}
+
+/* Rounded-square icon box (shown only when there is no picture) */
 .service-icon {
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
-  margin: 0 auto 16px;
-  border-radius: 18px;
+  width: 56px;
+  height: 56px;
+  margin: 42px auto 14px;
+  border-radius: 16px;
   background: var(--primary-light);
   color: var(--primary);
   transition: background 0.25s, color 0.25s;
@@ -442,7 +465,9 @@ h3 { font-size: 1.2rem; }
 }
 
 .service-card h3 {
-  margin-bottom: 8px;
+  padding: 0 14px;
+  font-size: 1rem;
+  line-height: 1.35;
 }
 
 .service-card p {
