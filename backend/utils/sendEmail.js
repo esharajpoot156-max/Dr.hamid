@@ -1,5 +1,3 @@
-import nodemailer from 'nodemailer'
-
 // Escape special characters so user input cannot inject HTML into the email
 const escapeHtml = (text) =>
   String(text)
@@ -21,22 +19,9 @@ const formatDateTime = (value) =>
     hour12: true,
   })
 
-// Create the email sender using the SMTP details from .env
-const createTransporter = () =>
-  nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT) || 587,
-    secure: process.env.SMTP_SECURE === 'true', // true only for port 465
-    auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS,
-    },
-  })
-
-// Send the appointment details to the doctor
+// Send the appointment details to the doctor using Mailjet's HTTPS API
+// (works on Render free tier because it does not use SMTP ports)
 export const sendAppointmentEmail = async (data) => {
-  const transporter = createTransporter()
-
   // Escape every value once, then reuse below
   const parentName = escapeHtml(data.parentName)
   const childName = escapeHtml(data.childName)
@@ -54,7 +39,7 @@ export const sendAppointmentEmail = async (data) => {
     </tr>`
 
   // HTML version of the email (clean table layout)
-  const html = `
+  const htmlPart = `
     <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;border:1px solid #e3eef0;border-radius:10px;overflow:hidden;">
       <div style="background:#0e9aa7;color:#fff;padding:18px 22px;">
         <h2 style="margin:0;">New Appointment Request</h2>
@@ -74,7 +59,7 @@ export const sendAppointmentEmail = async (data) => {
     </div>`
 
   // Plain text version (for email apps that don't show HTML)
-  const text = [
+  const textPart = [
     'New Appointment Request',
     '',
     `Parent / Guardian: ${data.parentName}`,
@@ -86,11 +71,39 @@ export const sendAppointmentEmail = async (data) => {
     `Contact Number: ${data.contactNumber}`,
   ].join('\n')
 
-  await transporter.sendMail({
-    from: `"Dr. Hamid Raza Website" <${process.env.SMTP_USER}>`,
-    to: process.env.DOCTOR_EMAIL,
-    subject: `New Appointment Request: ${data.childName} (${data.issue})`,
-    text,
-    html,
+  // Mailjet uses Basic auth: API key as username, Secret key as password
+  const auth = Buffer.from(
+    `${process.env.MAILJET_API_KEY}:${process.env.MAILJET_SECRET_KEY}`
+  ).toString('base64')
+
+  // Call Mailjet's API (stops waiting after 15 seconds instead of hanging)
+  const response = await fetch('https://api.mailjet.com/v3.1/send', {
+    method: 'POST',
+    headers: {
+      Authorization: `Basic ${auth}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      Messages: [
+        {
+          // Must be a sender address you verified in Mailjet
+          From: {
+            Email: process.env.SENDER_EMAIL,
+            Name: 'Dr. Hamid Raza Website',
+          },
+          To: [{ Email: process.env.DOCTOR_EMAIL }],
+          Subject: `New Appointment Request: ${data.childName} (${data.issue})`,
+          TextPart: textPart,
+          HTMLPart: htmlPart,
+        },
+      ],
+    }),
+    signal: AbortSignal.timeout(15000),
   })
+
+  // Show the real reason in the server logs if Mailjet rejects the email
+  if (!response.ok) {
+    const details = await response.text()
+    throw new Error(`Mailjet error ${response.status}: ${details}`)
+  }
 }
