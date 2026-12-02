@@ -5,6 +5,9 @@ import { Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 
+// Extra polish: progress bar, WhatsApp button, back-to-top, scroll animations
+import Polish from './components/Polish'
+
 // Home page sections
 import Hero from './components/Hero'
 import About from './components/About'
@@ -39,6 +42,7 @@ function Layout() {
   return (
     <>
       <ScrollManager />
+      <Polish />
       <Navbar />
       <main>
         {/* The current page is shown here */}
