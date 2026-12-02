@@ -15,6 +15,10 @@ import { generateCaptcha } from './utils/captcha.js'
 const app = express()
 const PORT = process.env.PORT || 5000
 
+// Render (and most hosts) put a proxy in front of the app.
+// This lets Express read the real visitor IP, so rate limiting works per visitor
+app.set('trust proxy', 1)
+
 // Allow requests only from our frontend (blocks other websites)
 app.use(
   cors({
