@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 function Footer() {
   // Current year updates automatically
   const year = new Date().getFullYear()
@@ -12,13 +14,13 @@ function Footer() {
           <p>MBBS, MD (KEMU), PGPN (Boston University, USA)</p>
         </div>
 
-        {/* Quick links to page sections */}
+        {/* Quick links: sections of the home page + the appointment page */}
         <ul className="footer-links">
-          <li><a href="#home">Home</a></li>
-          <li><a href="#about">About</a></li>
-          <li><a href="#services">Services</a></li>
-          <li><a href="#clinic">Clinic</a></li>
-          <li><a href="#appointment">Book Appointment</a></li>
+          <li><Link to="/#home">Home</Link></li>
+          <li><Link to="/#about">About</Link></li>
+          <li><Link to="/#services">Services</Link></li>
+          <li><Link to="/#clinic">Clinic</Link></li>
+          <li><Link to="/appointment">Book Appointment</Link></li>
         </ul>
 
         {/* Contact details */}

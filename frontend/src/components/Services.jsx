@@ -1,36 +1,25 @@
-
-// List of child care services (replace with the doctor's real services)
+// Services list (from the client's message)
 const services = [
-  {
-    icon: '👶',
-    title: 'Newborn & Infant Care',
-    text: 'Complete checkups, feeding guidance and care for babies from birth.',
-  },
-  {
-    icon: '💉',
-    title: 'Vaccinations',
-    text: 'Timely immunization following the recommended schedule.',
-  },
-  {
-    icon: '📈',
-    title: 'Growth & Development',
-    text: 'Regular monitoring of height, weight and developmental milestones.',
-  },
-  {
-    icon: '🤒',
-    title: 'Fever, Cough & Infections',
-    text: 'Diagnosis and treatment of common childhood illnesses.',
-  },
-  {
-    icon: '🍎',
-    title: 'Nutrition Guidance',
-    text: 'Healthy diet plans for picky eaters, underweight or overweight children.',
-  },
-  {
-    icon: '🌬️',
-    title: 'Asthma & Allergies',
-    text: 'Care and long-term management of breathing problems and allergies.',
-  },
+  { icon: '👶', title: 'Newborn & Neonatal Care' },
+  { icon: '💉', title: 'Vaccination & Immunization' },
+  { icon: '📈', title: 'Growth & Nutrition Assessment' },
+  { icon: '🧠', title: 'Developmental & Behavioural Assessment' },
+  { icon: '🫁', title: 'Asthma, Allergy & Respiratory Care' },
+  { icon: '🤒', title: 'Fever & Childhood Infections' },
+  { icon: '❤️', title: 'Chronic Childhood Disease Management' },
+  { icon: '🍼', title: 'Feeding & Nutritional Counselling' },
+  { icon: '🧑‍⚕️', title: 'Adolescent Healthcare' },
+  { icon: '🔬', title: 'Basic Diagnostic Services' },
+  { icon: '🩺', title: 'Circumcision' },
+]
+
+// Common conditions treated (from the client's message)
+const conditions = [
+  'Chronic Diarrhoea',
+  'Recurrent Tonsillitis',
+  'Pneumonia',
+  'Anemia',
+  'Thalassemia',
 ]
 
 function Services() {
@@ -49,9 +38,20 @@ function Services() {
             <div key={service.title} className="card service-card">
               <div className="service-icon">{service.icon}</div>
               <h3>{service.title}</h3>
-              <p>{service.text}</p>
             </div>
           ))}
+        </div>
+
+        {/* Conditions treated (reuses the tag styles from the About section) */}
+        <div className="expertise">
+          <h3>Conditions We Treat</h3>
+          <div className="expertise-tags">
+            {conditions.map((item) => (
+              <span key={item} className="tag">
+                {item}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
     </section>

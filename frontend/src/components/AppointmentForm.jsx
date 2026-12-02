@@ -1,17 +1,26 @@
 import { useState, useEffect, useCallback } from 'react'
+import { Link } from 'react-router-dom'
 import axios from 'axios'
 
-// Dropdown options for "Issue / Concern" (replace with the doctor's list if he sends one)
+// Dropdown options for "Issue / Concern" (from the client's services list)
 const issues = [
   'General Checkup',
-  'Fever / Cough / Cold',
-  'Vaccination',
-  'Newborn / Infant Care',
-  'Growth & Development',
-  'Nutrition / Feeding',
-  'Asthma / Allergies',
-  'Stomach Issues',
-  'Skin Problems',
+  'Newborn & Neonatal Care',
+  'Vaccination & Immunization',
+  'Growth & Nutrition Assessment',
+  'Developmental & Behavioural Assessment',
+  'Asthma, Allergy & Respiratory Care',
+  'Fever & Childhood Infections',
+  'Chronic Childhood Disease Management',
+  'Feeding & Nutritional Counselling',
+  'Adolescent Healthcare',
+  'Basic Diagnostic Services',
+  'Circumcision',
+  'Chronic Diarrhoea',
+  'Recurrent Tonsillitis',
+  'Pneumonia',
+  'Anemia',
+  'Thalassemia',
   'Other',
 ]
 
@@ -165,7 +174,7 @@ function AppointmentForm() {
   // ===== Confirmation screen after a successful submit =====
   if (status === 'success') {
     return (
-      <section id="appointment" className="section section-soft">
+      <section className="section section-soft appointment-page">
         <div className="container">
           <div className="card confirmation">
             <div className="confirmation-icon">✓</div>
@@ -175,9 +184,16 @@ function AppointmentForm() {
               will contact you on your phone / WhatsApp number to confirm the
               appointment.
             </p>
-            <button className="btn btn-primary" onClick={() => setStatus('idle')}>
-              Book Another Appointment
-            </button>
+
+            {/* Two options after booking */}
+            <div className="confirmation-actions">
+              <button className="btn btn-primary" onClick={() => setStatus('idle')}>
+                Book Another Appointment
+              </button>
+              <Link to="/" className="btn btn-outline">
+                Back to Home
+              </Link>
+            </div>
           </div>
         </div>
       </section>
@@ -186,9 +202,13 @@ function AppointmentForm() {
 
   // ===== The booking form =====
   return (
-    // id="appointment" is used by the "Book Appointment" buttons
-    <section id="appointment" className="section section-soft">
+    <section className="section section-soft appointment-page">
       <div className="container">
+        {/* Link back to the home page */}
+        <Link to="/" className="back-link">
+          ← Back to Home
+        </Link>
+
         <div className="section-head">
           <h2>Book an Appointment</h2>
           <p>Fill in the form and the clinic will contact you to confirm</p>

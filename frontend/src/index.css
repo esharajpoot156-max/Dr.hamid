@@ -697,6 +697,31 @@ h3 { font-size: 1.2rem; }
   color: var(--error);
   font-size: 0.9rem;
 }
+/* Appointment page fills the screen between navbar and footer */
+.appointment-page {
+  min-height: calc(100vh - 72px);
+}
+
+/* "Back to Home" link above the form */
+.back-link {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: var(--primary);
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.back-link:hover {
+  color: var(--primary-dark);
+}
+
+/* Buttons on the confirmation screen */
+.confirmation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
 
 /* ================================================= */
 /* ===================== FOOTER ==================== */

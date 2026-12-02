@@ -14,15 +14,15 @@ const experience = [
   },
 ]
 
-// Areas of expertise shown as small tags
-// (placeholders: replace with the doctor's real list when the client sends it)
+// Areas of expertise shown as small tags (taken from the client's services list)
 const expertise = [
-  'Newborn Care',
-  'Child Vaccination',
-  'Growth & Development',
-  'Childhood Infections',
-  'Nutrition Guidance',
-  'Asthma & Allergies',
+  'Newborn & Neonatal Care',
+  'Vaccination & Immunization',
+  'Growth & Nutrition',
+  'Developmental & Behavioural Care',
+  'Asthma, Allergy & Respiratory Care',
+  'Chronic Childhood Diseases',
+  'Adolescent Healthcare',
 ]
 
 function About() {

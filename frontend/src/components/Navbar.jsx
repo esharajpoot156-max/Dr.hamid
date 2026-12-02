@@ -1,6 +1,7 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 
-// Navigation links. "id" must match the section id used in each component
+// Navigation links. Each one scrolls to a section on the home page ("/#id")
 const links = [
   { id: 'home', label: 'Home' },
   { id: 'about', label: 'About' },
@@ -18,14 +19,14 @@ function Navbar() {
   return (
     <header className="navbar">
       <div className="container navbar-inner">
-        {/* Logo / doctor name */}
-        <a href="#home" className="navbar-logo" onClick={closeMenu}>
+        {/* Logo / doctor name: goes to the top of the home page */}
+        <Link to="/" className="navbar-logo" onClick={closeMenu}>
           <span className="logo-icon">+</span>
           <span>
             Dr. Hamid Raza
             <small>Child Specialist</small>
           </span>
-        </a>
+        </Link>
 
         {/* Hamburger button (visible on mobile only) */}
         <button
@@ -42,18 +43,20 @@ function Navbar() {
         {/* Links + Book Appointment button */}
         <nav className={`navbar-menu ${open ? 'is-open' : ''}`}>
           {links.map((link) => (
-            <a key={link.id} href={`#${link.id}`} onClick={closeMenu}>
+            // "/#about" works from any page: it opens Home, then scrolls
+            <Link key={link.id} to={`/#${link.id}`} onClick={closeMenu}>
               {link.label}
-            </a>
+            </Link>
           ))}
 
-          <a
-            href="#appointment"
+          {/* Opens the separate appointment page */}
+          <Link
+            to="/appointment"
             className="btn btn-primary navbar-cta"
             onClick={closeMenu}
           >
             Book Appointment
-          </a>
+          </Link>
         </nav>
       </div>
     </header>

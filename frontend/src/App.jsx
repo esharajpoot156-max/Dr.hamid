@@ -1,38 +1,85 @@
-// Import all website sections (we will create each one in the next steps)
+import { useEffect } from 'react'
+import { Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom'
+
+// Shared parts of every page
 import Navbar from './components/Navbar'
+import Footer from './components/Footer'
+
+// Home page sections
 import Hero from './components/Hero'
 import About from './components/About'
 import Services from './components/Services'
 import Clinic from './components/Clinic'
+
+// Appointment page
 import AppointmentForm from './components/AppointmentForm'
-import Footer from './components/Footer'
+
+// Scrolls to the right place after every page change:
+// - "/#about" scrolls to the About section
+// - any other page starts from the top
+function ScrollManager() {
+  const { pathname, hash } = useLocation()
+
+  useEffect(() => {
+    if (hash) {
+      const section = document.getElementById(hash.slice(1))
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth' })
+        return
+      }
+    }
+    window.scrollTo(0, 0)
+  }, [pathname, hash])
+
+  return null
+}
+
+// Layout: Navbar on top, page content in the middle, Footer at the bottom
+function Layout() {
+  return (
+    <>
+      <ScrollManager />
+      <Navbar />
+      <main>
+        {/* The current page is shown here */}
+        <Outlet />
+      </main>
+      <Footer />
+    </>
+  )
+}
+
+// Home page: introduction, about, services and clinic details
+function HomePage() {
+  return (
+    <>
+      <Hero />
+      <About />
+      <Services />
+      <Clinic />
+    </>
+  )
+}
+
+// Separate appointment booking page
+function AppointmentPage() {
+  return <AppointmentForm />
+}
 
 function App() {
   return (
-    <>
-      {/* Sticky top navigation bar */}
-      <Navbar />
+    <Routes>
+      <Route element={<Layout />}>
+        {/* Home page at "/" */}
+        <Route path="/" element={<HomePage />} />
 
-      <main>
-        {/* Home: doctor introduction + "Book Appointment" button */}
-        <Hero />
+        {/* Appointment page at "/appointment" */}
+        <Route path="/appointment" element={<AppointmentPage />} />
 
-        {/* Qualifications, experience and expertise */}
-        <About />
-
-        {/* Child care services list */}
-        <Services />
-
-        {/* Clinic address, timings and contact details */}
-        <Clinic />
-
-        {/* Online appointment booking form */}
-        <AppointmentForm />
-      </main>
-
-      {/* Footer with copyright and quick links */}
-      <Footer />
-    </>
+        {/* Any unknown address goes back to the home page */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   )
 }
 

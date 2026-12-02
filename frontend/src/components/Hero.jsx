@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 function Hero() {
   return (
     // id="home" is used by the navbar link
@@ -19,9 +21,12 @@ function Hero() {
 
           {/* Buttons: main call-to-action + secondary link */}
           <div className="hero-actions">
-            <a href="#appointment" className="btn btn-primary">
+            {/* Opens the separate appointment page */}
+            <Link to="/appointment" className="btn btn-primary">
               Book Appointment
-            </a>
+            </Link>
+
+            {/* Scrolls to the Services section on this page */}
             <a href="#services" className="btn btn-outline">
               Our Services
             </a>
