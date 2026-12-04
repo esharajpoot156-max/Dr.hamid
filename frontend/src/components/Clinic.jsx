@@ -71,7 +71,7 @@ function Clinic() {
                 Phone: <a href="tel:+924237189891">042-37189891-3</a>
               </p>
               <p>
-                Mobile: <a href="tel:+923094335590">0309-4335590</a>
+                Mobile: <a href="tel:+923316814965">0331-6814965</a>
               </p>
               <a
                 href="https://wa.me/923316814965"
