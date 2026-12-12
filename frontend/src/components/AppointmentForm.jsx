@@ -42,6 +42,9 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
 // Returns the current date/time in the format datetime-local needs (min value)
 const getMinDateTime = () => {
   const now = new Date()
+  // Round up to the next quarter hour (:00, :15, :30, :45) so the time
+  // picker shows clean slots instead of odd minutes like 12, 27, 42, 57
+  now.setMinutes(Math.ceil(now.getMinutes() / 15) * 15, 0, 0)
   now.setMinutes(now.getMinutes() - now.getTimezoneOffset())
   return now.toISOString().slice(0, 16)
 }
@@ -216,6 +219,7 @@ function AppointmentForm() {
             <Link to="/" className="back-link">
               ← Back to Home
             </Link>
+            <span className="appt-eyebrow">Online Booking</span>
             <h1>Book an Appointment</h1>
             <p>
               Fill in the form below and the clinic will contact you to confirm

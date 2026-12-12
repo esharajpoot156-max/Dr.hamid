@@ -4,6 +4,12 @@ import { sendAppointmentEmail } from '../utils/sendEmail.js'
 // Our own CAPTCHA checker (replaces Google reCAPTCHA)
 import { verifyCaptcha } from '../utils/captcha.js'
 
+// Gives every patient a serial number (same patient = same number)
+import { findOrCreatePatient } from '../utils/patientNumber.js'
+
+// Saves the booking and counts how many bookings the day has
+import { recordAppointment } from '../utils/bookingStats.js'
+
 // Clinic hours: Monday to Saturday, 2-4 PM and 7-10 PM
 // The form sends a value like "2026-12-05T17:00" (no timezone), so we read
 // the numbers directly instead of using the server's timezone
@@ -106,8 +112,10 @@ export const createAppointment = async (req, res) => {
       })
     }
 
-    // 7. Everything is valid: send the email to the doctor
-    await sendAppointmentEmail({
+    // 7. Everything is valid: find or create the patient serial number.
+    // If the database has a problem we still send the email, so no
+    // appointment is lost (the email then says the number is missing)
+    const cleaned = {
       parentName: parentName.trim(),
       childName: childName.trim(),
       childAge: childAge.trim(),
@@ -115,9 +123,30 @@ export const createAppointment = async (req, res) => {
       description: description.trim(),
       appointmentDateTime,
       contactNumber: contactNumber.trim(),
-    })
+    }
 
-    return res.status(200).json({ message: 'Appointment request sent' })
+    let patient = null
+    try {
+      patient = await findOrCreatePatient(cleaned)
+    } catch (dbError) {
+      console.error('Patient number error:', dbError.message)
+    }
+
+    // 8. Save the booking and count the bookings of that day
+    let stats = null
+    try {
+      stats = await recordAppointment(cleaned, patient ? patient.patientNumber : null)
+    } catch (dbError) {
+      console.error('Booking count error:', dbError.message)
+    }
+
+    // 9. Send the email to the doctor (patient number + daily count)
+    await sendAppointmentEmail({ ...cleaned, patient, stats })
+
+    return res.status(200).json({
+      message: 'Appointment request sent',
+      patientNumber: patient ? patient.patientNumber : null,
+    })
   } catch (error) {
     // Log the real error on the server, show a safe message to the user
     console.error('Appointment error:', error.message)

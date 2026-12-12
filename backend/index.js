@@ -12,6 +12,9 @@ import appointmentRoutes from './routes/appointments.js'
 // Our own CAPTCHA (math question) generator
 import { generateCaptcha } from './utils/captcha.js'
 
+// MongoDB connection (stores patient serial numbers)
+import { connectDB } from './utils/db.js'
+
 const app = express()
 const PORT = process.env.PORT || 5000
 
@@ -56,6 +59,9 @@ app.use('/api/appointments', appointmentLimiter, appointmentRoutes)
 app.get('/', (req, res) => {
   res.send('Dr. Hamid Raza appointment server is running')
 })
+
+// Connect to the database (the server starts even if this fails)
+connectDB()
 
 // Start the server
 app.listen(PORT, () => {

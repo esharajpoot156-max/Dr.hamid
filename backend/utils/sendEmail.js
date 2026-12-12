@@ -19,6 +19,23 @@ const formatDateTime = (value) =>
     hour12: true,
   })
 
+// Turn "2026-12-15" into "Tuesday, 15 December 2026"
+const formatDay = (value) =>
+  new Date(`${value}T00:00:00Z`).toLocaleDateString('en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+
+// Turn "19:15" into "7:15 PM"
+const formatTime = (value) => {
+  const [hour, minute] = value.split(':').map(Number)
+  const suffix = hour >= 12 ? 'PM' : 'AM'
+  return `${hour % 12 || 12}:${String(minute).padStart(2, '0')} ${suffix}`
+}
+
 // Send the appointment details to the doctor using Mailjet's HTTPS API
 // (works on Render free tier because it does not use SMTP ports)
 export const sendAppointmentEmail = async (data) => {
@@ -30,6 +47,20 @@ export const sendAppointmentEmail = async (data) => {
   const description = escapeHtml(data.description).replace(/\n/g, '<br>')
   const contactNumber = escapeHtml(data.contactNumber)
   const preferredTime = escapeHtml(formatDateTime(data.appointmentDateTime))
+
+  // Patient serial number (null if the database was not available)
+  const patient = data.patient
+  const patientNo = patient ? patient.patientNumber : 'Not available'
+  const patientStatus = !patient
+    ? 'Could not be assigned (database problem)'
+    : patient.isReturning
+      ? `Returning patient (visit #${patient.visitCount})`
+      : 'New patient'
+
+  // Daily booking counts (null if the database was not available)
+  const stats = data.stats
+  const dayLabel = stats ? escapeHtml(formatDay(stats.appointmentDate)) : ''
+  const timeLabel = stats ? formatTime(stats.appointmentTime) : ''
 
   // Helper to build one table row
   const row = (label, value) => `
@@ -44,6 +75,20 @@ export const sendAppointmentEmail = async (data) => {
       <div style="background:#0e9aa7;color:#fff;padding:18px 22px;">
         <h2 style="margin:0;">New Appointment Request</h2>
       </div>
+      <div style="padding:16px 22px;background:#e6f6f7;border-bottom:1px solid #e3eef0;">
+        <div style="font-size:12px;letter-spacing:1px;color:#5b6b7c;">PATIENT NO.</div>
+        <div style="font-size:28px;font-weight:bold;color:#0a7a85;">${patientNo}</div>
+        <div style="font-size:13px;color:#5b6b7c;">${patientStatus}</div>
+      </div>
+      ${
+        stats
+          ? `<div style="padding:14px 22px;background:#fff8ee;border-bottom:1px solid #e3eef0;font-size:14px;color:#1f2d3d;">
+        <div>Bookings for <b>${dayLabel}</b>: <b style="font-size:20px;color:#e8872b;">${stats.dayCount}</b></div>
+        <div style="margin-top:6px;">People booked at <b>${timeLabel}</b> on this day: <b style="font-size:20px;color:#e8872b;">${stats.slotCount}</b></div>
+        <div style="margin-top:6px;color:#5b6b7c;">Booking requests received today: <b>${stats.todayCount}</b></div>
+      </div>`
+          : ''
+      }
       <table style="width:100%;border-collapse:collapse;font-size:15px;">
         ${row('Parent / Guardian', parentName)}
         ${row("Child's Name", childName)}
@@ -61,6 +106,15 @@ export const sendAppointmentEmail = async (data) => {
   // Plain text version (for email apps that don't show HTML)
   const textPart = [
     'New Appointment Request',
+    '',
+    `Patient No.: ${patientNo} (${patientStatus})`,
+    ...(stats
+      ? [
+          `Bookings for ${formatDay(stats.appointmentDate)}: ${stats.dayCount}`,
+          `People booked at ${timeLabel} on this day: ${stats.slotCount}`,
+          `Booking requests received today: ${stats.todayCount}`,
+        ]
+      : []),
     '',
     `Parent / Guardian: ${data.parentName}`,
     `Child's Name: ${data.childName}`,
@@ -92,7 +146,7 @@ export const sendAppointmentEmail = async (data) => {
             Name: 'Dr. Hamid Raza Website',
           },
           To: [{ Email: process.env.DOCTOR_EMAIL }],
-          Subject: `New Appointment Request: ${data.childName} (${data.issue})`,
+          Subject: `${patient ? `[${patient.patientNumber}] ` : ''}New Appointment Request: ${data.childName} (${data.issue})`,
           TextPart: textPart,
           HTMLPart: htmlPart,
         },
