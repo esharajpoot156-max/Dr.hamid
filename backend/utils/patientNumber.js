@@ -87,32 +87,48 @@ export const findOrCreatePatient = async ({
   const existing = await markReturningVisit()
   if (existing) return result(existing, true)
 
-  // New patient: take the next serial number (safe even if two people book together)
-  const counter = await Counter.findOneAndUpdate(
-    { _id: 'patient' },
-    { $inc: { seq: 1 } },
-    { returnDocument: 'after', upsert: true }
-  )
+  // New patient: take the next serial number. We try a few times, because the
+  // counter can fall behind the real patients (for example when a collection
+  // was deleted from the database by mistake)
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const counter = await Counter.findOneAndUpdate(
+      { _id: 'patient' },
+      { $inc: { seq: 1 } },
+      { returnDocument: 'after', upsert: true }
+    )
 
-  try {
-    const created = await Patient.create({
-      patientNumber: counter.seq,
-      key,
-      parentName,
-      childName,
-      childAge,
-      contactNumber,
-      visitCount: 1,
-      firstVisitAt: now,
-      lastVisitAt: now,
-    })
-    return result(created, false)
-  } catch (error) {
-    // The same new patient was saved a moment ago by another request
-    if (error.code === 11000) {
+    try {
+      const created = await Patient.create({
+        patientNumber: counter.seq,
+        key,
+        parentName,
+        childName,
+        childAge,
+        contactNumber,
+        visitCount: 1,
+        firstVisitAt: now,
+        lastVisitAt: now,
+      })
+      return result(created, false)
+    } catch (error) {
+      if (error.code !== 11000) throw error
+
+      // Case 1: the same patient was saved a moment ago by another request
       const again = await markReturningVisit()
       if (again) return result(again, true)
+
+      // Case 2: this serial number is already taken. Move the counter up to
+      // the highest existing number, then try again
+      await syncCounter()
     }
-    throw error
   }
+
+  throw new Error('Could not assign a patient number')
+}
+
+// Makes sure the counter is never behind the highest patient number
+const syncCounter = async () => {
+  const last = await Patient.findOne().sort({ patientNumber: -1 }).select('patientNumber')
+  const highest = last ? last.patientNumber : 0
+  await Counter.updateOne({ _id: 'patient' }, { $max: { seq: highest } }, { upsert: true })
 }
