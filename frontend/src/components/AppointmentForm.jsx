@@ -174,8 +174,14 @@ function AppointmentForm() {
   // ===== Confirmation screen after a successful submit =====
   if (status === 'success') {
     return (
-      <section className="section section-soft appointment-page">
-        <div className="container">
+      <section className="appointment-page">
+        <div className="appt-hero">
+          <div className="container">
+            <span className="appt-eyebrow">Appointment</span>
+            <h1>Request Received</h1>
+          </div>
+        </div>
+        <div className="container appt-confirm-wrap">
           <div className="card confirmation">
             <div className="confirmation-icon">✓</div>
             <h2>Appointment Request Sent!</h2>
@@ -202,126 +208,166 @@ function AppointmentForm() {
 
   // ===== The booking form =====
   return (
-    <section className="section section-soft appointment-page">
-      <div className="container">
-        {/* Link back to the home page */}
-        <Link to="/" className="back-link">
-          ← Back to Home
-        </Link>
+    <section className="appointment-page">
+      {/* ===== Banner ===== */}
+      <div className="appt-hero">
+        <div className="container appt-hero-inner">
+          <div>
+            <Link to="/" className="back-link">
+              ← Back to Home
+            </Link>
+            <h1>Book an Appointment</h1>
+            <p>
+              Fill in the form below and the clinic will contact you to confirm
+              your appointment with Dr. Hamid Raza.
+            </p>
 
-        <div className="section-head">
-          <h2>Book an Appointment</h2>
-          <p>Fill in the form and the clinic will contact you to confirm</p>
+            {/* Quick reassurance points */}
+            <ul className="appt-points">
+              <li>
+                <span>✓</span> 15-minute appointments
+              </li>
+              <li>
+                <span>✓</span> Monday - Saturday
+              </li>
+              <li>
+                <span>✓</span> Confirmation by phone / WhatsApp
+              </li>
+            </ul>
+          </div>
+
+          {/* Doctor card */}
+          <div className="appt-doctor">
+            <img src="/doctor.jpg" alt="Dr. Hamid Raza" />
+            <div>
+              <strong>Dr. Hamid Raza</strong>
+              <span>Child Specialist (Pediatrician)</span>
+              <small>MBBS, MD (KEMU), PGPN (Boston University, USA)</small>
+            </div>
+          </div>
         </div>
+      </div>
 
+      <div className="container appt-layout">
+        {/* ===== Form ===== */}
         <form className="card appointment-form" onSubmit={handleSubmit} noValidate>
-          <div className="form-grid">
-            {/* 1. Parent / Guardian Name */}
-            <div className="form-group">
-              <label htmlFor="parentName">Parent / Guardian Name *</label>
-              <input
-                id="parentName"
-                name="parentName"
-                type="text"
-                placeholder="Full name"
-                value={form.parentName}
-                onChange={handleChange}
-              />
-              {errors.parentName && <span className="error">{errors.parentName}</span>}
+          {/* Step 1: who is the patient */}
+          <div className="form-step">
+            <div className="form-step-head">
+              <span className="step-num">1</span>
+              <h3>Patient & Parent Details</h3>
             </div>
 
-            {/* 2. Child's Name */}
-            <div className="form-group">
-              <label htmlFor="childName">Child's Name *</label>
-              <input
-                id="childName"
-                name="childName"
-                type="text"
-                placeholder="Child's full name"
-                value={form.childName}
-                onChange={handleChange}
-              />
-              {errors.childName && <span className="error">{errors.childName}</span>}
-            </div>
+            <div className="form-grid">
+              <div className="form-group">
+                <label htmlFor="parentName">Parent / Guardian Name *</label>
+                <input
+                  id="parentName"
+                  name="parentName"
+                  type="text"
+                  placeholder="Full name"
+                  value={form.parentName}
+                  onChange={handleChange}
+                />
+                {errors.parentName && <span className="error">{errors.parentName}</span>}
+              </div>
 
-            {/* 3. Child's Age */}
-            <div className="form-group">
-              <label htmlFor="childAge">Child's Age *</label>
-              <input
-                id="childAge"
-                name="childAge"
-                type="text"
-                placeholder="e.g. 8 months or 4 years"
-                value={form.childAge}
-                onChange={handleChange}
-              />
-              {errors.childAge && <span className="error">{errors.childAge}</span>}
-            </div>
+              <div className="form-group">
+                <label htmlFor="contactNumber">Phone / WhatsApp Number *</label>
+                <input
+                  id="contactNumber"
+                  name="contactNumber"
+                  type="tel"
+                  placeholder="e.g. 0300 1234567"
+                  value={form.contactNumber}
+                  onChange={handleChange}
+                />
+                {errors.contactNumber && (
+                  <span className="error">{errors.contactNumber}</span>
+                )}
+              </div>
 
-            {/* 4. Issue / Concern */}
-            <div className="form-group">
-              <label htmlFor="issue">Issue / Concern *</label>
-              <select id="issue" name="issue" value={form.issue} onChange={handleChange}>
-                <option value="">Select an issue</option>
-                {issues.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-              {errors.issue && <span className="error">{errors.issue}</span>}
-            </div>
+              <div className="form-group">
+                <label htmlFor="childName">Child's Name *</label>
+                <input
+                  id="childName"
+                  name="childName"
+                  type="text"
+                  placeholder="Child's full name"
+                  value={form.childName}
+                  onChange={handleChange}
+                />
+                {errors.childName && <span className="error">{errors.childName}</span>}
+              </div>
 
-            {/* 6. Preferred Appointment Date & Time (15-minute slots) */}
-            <div className="form-group">
-              <label htmlFor="appointmentDateTime">Preferred Date & Time *</label>
-              <input
-                id="appointmentDateTime"
-                name="appointmentDateTime"
-                type="datetime-local"
-                min={getMinDateTime()}
-                step="900"
-                value={form.appointmentDateTime}
-                onChange={handleChange}
-              />
-              {/* Small hint showing the clinic hours */}
-              <span className="field-hint">
-                Mon - Sat: 2-4 PM and 7-10 PM (15-minute appointments)
-              </span>
-              {errors.appointmentDateTime && (
-                <span className="error">{errors.appointmentDateTime}</span>
-              )}
-            </div>
-
-            {/* 7. Contact Number */}
-            <div className="form-group">
-              <label htmlFor="contactNumber">Phone / WhatsApp Number *</label>
-              <input
-                id="contactNumber"
-                name="contactNumber"
-                type="tel"
-                placeholder="e.g. 0300 1234567"
-                value={form.contactNumber}
-                onChange={handleChange}
-              />
-              {errors.contactNumber && (
-                <span className="error">{errors.contactNumber}</span>
-              )}
+              <div className="form-group">
+                <label htmlFor="childAge">Child's Age *</label>
+                <input
+                  id="childAge"
+                  name="childAge"
+                  type="text"
+                  placeholder="e.g. 8 months or 4 years"
+                  value={form.childAge}
+                  onChange={handleChange}
+                />
+                {errors.childAge && <span className="error">{errors.childAge}</span>}
+              </div>
             </div>
           </div>
 
-          {/* 5. Description (full width) */}
-          <div className="form-group">
-            <label htmlFor="description">Description *</label>
-            <textarea
-              id="description"
-              name="description"
-              rows="5"
-              placeholder="Describe your child's symptoms or concern"
-              value={form.description}
-              onChange={handleChange}
-            ></textarea>
-            {errors.description && <span className="error">{errors.description}</span>}
+          {/* Step 2: the visit */}
+          <div className="form-step">
+            <div className="form-step-head">
+              <span className="step-num">2</span>
+              <h3>Visit Details</h3>
+            </div>
+
+            <div className="form-grid">
+              <div className="form-group">
+                <label htmlFor="issue">Issue / Concern *</label>
+                <select id="issue" name="issue" value={form.issue} onChange={handleChange}>
+                  <option value="">Select an issue</option>
+                  {issues.map((item) => (
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+                {errors.issue && <span className="error">{errors.issue}</span>}
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="appointmentDateTime">Preferred Date & Time *</label>
+                <input
+                  id="appointmentDateTime"
+                  name="appointmentDateTime"
+                  type="datetime-local"
+                  min={getMinDateTime()}
+                  step="900"
+                  value={form.appointmentDateTime}
+                  onChange={handleChange}
+                />
+                <span className="field-hint">
+                  Mon - Sat: 2-4 PM and 7-10 PM (15-minute appointments)
+                </span>
+                {errors.appointmentDateTime && (
+                  <span className="error">{errors.appointmentDateTime}</span>
+                )}
+              </div>
+
+              <div className="form-group full">
+                <label htmlFor="description">Description *</label>
+                <textarea
+                  id="description"
+                  name="description"
+                  rows="5"
+                  placeholder="Describe your child's symptoms or concern"
+                  value={form.description}
+                  onChange={handleChange}
+                ></textarea>
+                {errors.description && <span className="error">{errors.description}</span>}
+              </div>
+            </div>
           </div>
 
           {/* Honeypot: hidden from real users, bots usually fill it */}
@@ -336,54 +382,57 @@ function AppointmentForm() {
             aria-hidden="true"
           />
 
-          {/* Our own math CAPTCHA (spam protection) */}
-          <div className="form-group">
-            <label htmlFor="captchaAnswer">Security Question *</label>
+          {/* Step 3: spam protection */}
+          <div className="form-step">
+            <div className="form-step-head">
+              <span className="step-num">3</span>
+              <h3>Verification</h3>
+            </div>
 
-            {captchaFailed ? (
-              // Backend could not be reached: let the user retry
-              <div className="captcha-row">
-                <span className="captcha-fail">Could not load the question.</span>
-                <button type="button" className="captcha-refresh" onClick={loadCaptcha}>
-                  Try again
-                </button>
-              </div>
-            ) : (
-              <div className="captcha-row">
-                {/* The math question, e.g. "7 + 4 =" */}
-                <span className="captcha-question">
-                  {captchaLoading ? '...' : `${captcha.question} =`}
-                </span>
+            <div className="form-group">
+              <label htmlFor="captchaAnswer">Security Question *</label>
 
-                <input
-                  id="captchaAnswer"
-                  type="text"
-                  inputMode="numeric"
-                  placeholder="Answer"
-                  className="captcha-input"
-                  value={captchaAnswer}
-                  onChange={(e) => {
-                    setCaptchaAnswer(e.target.value)
-                    if (errors.captcha) setErrors({ ...errors, captcha: '' })
-                  }}
-                />
+              {captchaFailed ? (
+                <div className="captcha-row">
+                  <span className="captcha-fail">Could not load the question.</span>
+                  <button type="button" className="captcha-refresh" onClick={loadCaptcha}>
+                    Try again
+                  </button>
+                </div>
+              ) : (
+                <div className="captcha-row">
+                  <span className="captcha-question">
+                    {captchaLoading ? '...' : `${captcha.question} =`}
+                  </span>
 
-                {/* Get a different question */}
-                <button
-                  type="button"
-                  className="captcha-refresh"
-                  onClick={loadCaptcha}
-                  aria-label="Get a new question"
-                >
-                  ↻
-                </button>
-              </div>
-            )}
+                  <input
+                    id="captchaAnswer"
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="Answer"
+                    className="captcha-input"
+                    value={captchaAnswer}
+                    onChange={(e) => {
+                      setCaptchaAnswer(e.target.value)
+                      if (errors.captcha) setErrors({ ...errors, captcha: '' })
+                    }}
+                  />
 
-            {errors.captcha && <span className="error">{errors.captcha}</span>}
+                  <button
+                    type="button"
+                    className="captcha-refresh"
+                    onClick={loadCaptcha}
+                    aria-label="Get a new question"
+                  >
+                    ↻
+                  </button>
+                </div>
+              )}
+
+              {errors.captcha && <span className="error">{errors.captcha}</span>}
+            </div>
           </div>
 
-          {/* Error message from the server */}
           {status === 'error' && <div className="server-error">{serverError}</div>}
 
           <button
@@ -393,7 +442,45 @@ function AppointmentForm() {
           >
             {status === 'loading' ? 'Sending...' : 'Request Appointment'}
           </button>
+
+          <p className="form-note">
+            This is a request. The clinic will confirm your slot by phone / WhatsApp.
+          </p>
         </form>
+
+        {/* ===== Clinic info (right side) ===== */}
+        <aside className="appt-side">
+          <div className="card appt-fee">
+            <h3>Consultation Fee</h3>
+            <strong>Rs. 1,500</strong>
+            <span>15 minutes per appointment</span>
+          </div>
+
+          <div className="card">
+            <h3>Clinic Timings</h3>
+            <ul className="appt-list">
+              <li>
+                <span>Mon - Sat</span>
+                <strong>2:00 - 4:00 PM</strong>
+              </li>
+              <li>
+                <span>Mon - Sat</span>
+                <strong>7:00 - 10:00 PM</strong>
+              </li>
+              <li>
+                <span>Sunday</span>
+                <strong>Closed</strong>
+              </li>
+            </ul>
+          </div>
+
+          <div className="card appt-contact">
+            <h3>Need Help?</h3>
+            <p>Al Rehman Hospital, Sharqpur Road, Lahore</p>
+            <a href="tel:+924237189891">042-37189891-3</a>
+            <a href="tel:+923316814965">0331-6814965</a>
+          </div>
+        </aside>
       </div>
     </section>
   )

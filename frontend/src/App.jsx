@@ -8,6 +8,9 @@ import Footer from './components/Footer'
 // Extra polish: progress bar, WhatsApp button, back-to-top, scroll animations
 import Polish from './components/Polish'
 
+// Opening (loading) screen
+import Intro from './components/intro.jsx'
+
 // Home page sections
 import Hero from './components/Hero'
 import About from './components/About'
@@ -72,6 +75,8 @@ function AppointmentPage() {
 
 function App() {
   return (
+    <>
+    <Intro />
     <Routes>
       <Route element={<Layout />}>
         {/* Home page at "/" */}
@@ -84,6 +89,7 @@ function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
+    </>
   )
 }
 
