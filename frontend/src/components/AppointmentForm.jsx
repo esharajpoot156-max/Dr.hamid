@@ -113,7 +113,6 @@ function AppointmentForm() {
     if (!form.parentName.trim()) newErrors.parentName = 'Parent / guardian name is required'
     if (!form.childName.trim()) newErrors.childName = "Child's name is required"
     if (!form.childAge.trim()) newErrors.childAge = "Child's age is required"
-    if (!form.issue) newErrors.issue = 'Please select an issue'
     if (!form.description.trim()) newErrors.description = 'Please describe the concern'
 
     // Date must be chosen and fall inside the clinic hours
@@ -328,7 +327,7 @@ function AppointmentForm() {
 
             <div className="form-grid">
               <div className="form-group">
-                <label htmlFor="issue">Issue / Concern *</label>
+                <label htmlFor="issue">Issue / Concern (Optional)</label>
                 <select id="issue" name="issue" value={form.issue} onChange={handleChange}>
                   <option value="">Select an issue</option>
                   {issues.map((item) => (
@@ -337,7 +336,6 @@ function AppointmentForm() {
                     </option>
                   ))}
                 </select>
-                {errors.issue && <span className="error">{errors.issue}</span>}
               </div>
 
               <div className="form-group">

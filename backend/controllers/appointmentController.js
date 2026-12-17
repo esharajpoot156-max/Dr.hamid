@@ -39,7 +39,7 @@ export const createAppointment = async (req, res) => {
       parentName,
       childName,
       childAge,
-      issue,
+      issue, // optional
       description,
       appointmentDateTime,
       contactNumber,
@@ -54,12 +54,11 @@ export const createAppointment = async (req, res) => {
       return res.status(200).json({ message: 'Appointment request sent' })
     }
 
-    // 2. Required fields must not be empty
+    // 2. Required fields must not be empty (issue is NOT required)
     const required = {
       parentName,
       childName,
       childAge,
-      issue,
       description,
       appointmentDateTime,
       contactNumber,
@@ -71,12 +70,15 @@ export const createAppointment = async (req, res) => {
       }
     }
 
+    // Empty text when no issue is selected
+    const issueText = typeof issue === 'string' ? issue.trim() : ''
+
     // 3. Basic length limits (stops huge or abusive input)
     if (
       parentName.length > 100 ||
       childName.length > 100 ||
       childAge.length > 30 ||
-      issue.length > 100 ||
+      issueText.length > 100 ||
       description.length > 2000 ||
       contactNumber.length > 25
     ) {
@@ -119,7 +121,7 @@ export const createAppointment = async (req, res) => {
       parentName: parentName.trim(),
       childName: childName.trim(),
       childAge: childAge.trim(),
-      issue: issue.trim(),
+      issue: issueText || 'Not specified',
       description: description.trim(),
       appointmentDateTime,
       contactNumber: contactNumber.trim(),
