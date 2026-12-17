@@ -23,11 +23,11 @@ const PORT = process.env.PORT || 5000
 app.set('trust proxy', 1)
 
 // Allow requests only from our frontend (blocks other websites)
-app.use(
-  cors({
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
-  })
-)
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((url) => url.trim().replace(/\/$/, ''))
+
+app.use(cors({ origin: allowedOrigins }))
 
 // Read JSON data sent by the form (limit size to stop huge payloads)
 app.use(express.json({ limit: '10kb' }))
